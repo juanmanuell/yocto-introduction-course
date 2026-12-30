@@ -1,0 +1,32 @@
+# Ordered commands to reproduce the build and the host-side verification.
+# Run on an x86_64 Linux host (Ubuntu 22.04 or similar) with bash, make, file, wget and tar.
+# The commands assume the current directory is the root of the repository.
+
+# --- 1. Environment setup (toolchain) ---------------------------------------
+mkdir -p "$HOME/toolchains"
+wget -nc -P "$HOME/toolchains" https://toolchains.bootlin.com/downloads/releases/toolchains/aarch64/tarballs/aarch64--glibc--stable-2024.05-1.tar.xz
+tar -xf "$HOME/toolchains/aarch64--glibc--stable-2024.05-1.tar.xz" -C "$HOME/toolchains"
+export PATH="$HOME/toolchains/aarch64--glibc--stable-2024.05-1/bin:$PATH"
+export CROSS_COMPILE=aarch64-linux-
+aarch64-linux-gcc --version
+
+# --- 2. Clean and build ------------------------------------------------------
+cd 01-toolchain
+make clean
+make
+
+# --- 3. Verify the architecture of both artifacts ----------------------------
+file hello libmessage.so
+
+# --- 4. Inspect dynamic linkage, symbols and runtime search path -------------
+aarch64-linux-readelf -d hello | grep -E 'NEEDED|RPATH|RUNPATH'
+aarch64-linux-readelf -d libmessage.so | grep -E 'NEEDED|SONAME'
+aarch64-linux-readelf --dyn-syms hello | grep print_message
+aarch64-linux-readelf --dyn-syms libmessage.so | grep -E 'print_message|puts'
+aarch64-linux-readelf -l hello | grep interpreter
+
+# --- OPTIONAL: run on ARM64 hardware (NOT run by the automated verifier) -----
+# Copy hello and libmessage.so into the SAME directory on the target, then:
+#   ./hello
+# Expected output:
+#   Hello from a shared library!

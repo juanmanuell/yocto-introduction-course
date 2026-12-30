@@ -1,0 +1,3 @@
+# Intermediate build files (the deliverables hello and libmessage.so are tracked)
+*.o
+*.d
