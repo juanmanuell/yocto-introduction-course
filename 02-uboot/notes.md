@@ -43,7 +43,7 @@ qemu-system-aarch64 -M raspi4b -kernel u-boot/build/u-boot.bin \
   -display none -serial null -serial mon:stdio
 ```
 
-The serial log is in `serial-log.txt`. It goes from the start of U-Boot to the `U-Boot>` prompt. At the prompt:
+The serial log is in `serial-boot.log` (an identical copy is kept as `serial-log.txt`). It goes from the start of U-Boot to the `U-Boot>` prompt. At the prompt:
 `fatls mmc 0:1` lists `overlays/`, `start4.elf`, `fixup4.dat`, `bcm2711-rpi-4-b.dtb`, `u-boot.bin`
 and `config.txt`; `mmc list` shows `mmc@7e300000: 0 (SD)` and `mmc@7e340000: 1`.
 
@@ -104,4 +104,18 @@ tests them. U-Boot only reads the card to list the files (`fatls`).
 
 ## Doubts to bring to the session
 
-- (add yours here)
+1. **Which device tree does U-Boot really see on a real board?** `rpi_arm64_defconfig` uses the device tree
+   provided by the firmware, and the task says the firmware `.dtb` makes the SD card `mmc 0`, while the one from
+   the U-Boot build gave `mmc@7e300000: 0, mmc@7e340000: 1` in my QEMU log. What exactly does the GPU firmware
+   change in the `.dtb` (overlays, memory, `bootargs`) before handing it to U-Boot, and how does that change the
+   MMC numbering?
+2. **Memory size.** My QEMU run reports `DRAM: 960 MiB`, while the expected log of a real Pi 4 shows `3.9 GiB`.
+   Where does U-Boot get the RAM size from on the real board: the device tree, the firmware, or U-Boot itself?
+3. **`saveenv` in QEMU.** The log has `Unable to read "uboot.env" from mmc0:1`. Does `saveenv` work with the
+   QEMU card image, and where does the environment end up (a `uboot.env` file on the FAT partition)? I did not
+   test it.
+4. **What can I only test on the board?** `start4.elf`, `fixup4.dat`, `config.txt` and the `disable-bt` overlay are
+   never used by QEMU. How can I check on the real hardware that `disable-bt` takes effect and that U-Boot and
+   the kernel can share one UART console?
+5. **Raspberry Pi 5.** `doc/board/broadcom/raspberrypi.rst` in v2026.10 lists no Pi 5. What would be needed to
+   boot U-Boot on it (a different SoC and boot flow), and is it worth trying with the same `rpi_arm64_defconfig`?

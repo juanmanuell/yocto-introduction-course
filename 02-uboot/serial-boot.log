@@ -1,0 +1,63 @@
+Script started on 2026-12-30 15:09:14+00:00 [TERM="xterm" TTY="/dev/pts/0" COLUMNS="127" LINES="29"]
+$ qemu-system-aarch64 -M raspi4b -kernel u-boot/build/u-boot.bin \
+  -dtb u-boot/build/arch/arm/dts/bcm2711-rpi-4-b.dtb \
+  -drive if=sd,file=card.img,format=raw \
+  -display none -serial null -serial mon:stdio> > > 
+qemu-system-aarch64: warning: bcm2711 dtc: brcm,bcm2711-pcie has been disabled!
+qemu-system-aarch64: warning: bcm2711 dtc: brcm,bcm2711-rng200 has been disabled!
+qemu-system-aarch64: warning: bcm2711 dtc: brcm,bcm2711-thermal has been disabled!
+qemu-system-aarch64: warning: bcm2711 dtc: brcm,bcm2711-genet-v5 has been disabled!
+
+
+U-Boot 2026.10 (Dec 30 2026 - 14:53:53 +0000)
+
+DRAM:  960 MiB
+RPI 4 Model B (0xb03115)
+Core:  174 devices, 15 uclasses, devicetree: board
+MMC:   mmc@7e300000: 0, mmc@7e340000: 1
+Loading Environment from FAT...Unable to read "uboot.env" from mmc0:1... 
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+Net:   No ethernet found.
+
+starting USB...
+USB DWC2
+Bus usb@7e980000: 1 USB Device(s) found
+       scanning usb for storage devices... 0 Storage Device(s) found
+Hit any key to stop autoboot: 2Hit any key to stop autoboot: 1Hit any key to stop autoboot: 0
+78Card did not respond to voltage select! : -110
+Cannot persist EFI variables without system partition
+Missing RNG device for EFI_RNG_PROTOCOL
+** Booting bootflow '<NULL>' with efi_mgr
+Loading Boot0000 'mmc 0' failed
+EFI boot manager: Cannot load any image
+Boot failed (err=-14)
+Card did not respond to voltage select! : -110
+Card did not respond to voltage select! : -110
+Card did not respond to voltage select! : -110
+Card did not respond to voltage select! : -110
+U-Boot> cyclic function video_idle took too long: 37721us vs 5000us max
+cyclic function mmc@7e300000 took too long: 184844us vs 5000us max
+fatls mmc 0:1
+            overlays/
+  2245440   start4.elf
+     5365   fixup4.dat
+    56431   bcm2711-rpi-4-b.dtb
+   940848   u-boot.bin
+       65   config.txt
+
+5 file(s), 1 dir(s)
+
+U-Boot> version
+U-Boot 2026.10 (Dec 30 2026 - 14:53:53 +0000)
+
+aarch64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+GNU ld (GNU Binutils for Ubuntu) 2.42
+U-Boot> mmc list
+mmc@7e300000: 0 (SD)
+mmc@7e340000: 1
+U-Boot> QEMU: Terminated
+$ exit
+
+Script done on 2026-12-30 15:17:58+00:00 [COMMAND_EXIT_CODE="0"]
